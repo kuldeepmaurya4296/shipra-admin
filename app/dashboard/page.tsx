@@ -18,7 +18,7 @@ interface Stats {
     users: number;
     pilots: number;
     birds: number;
-    stations: number;
+    vertiports: number;
     bookings: number;
     revenue: number;
     activeFlights: number;

@@ -12,7 +12,7 @@ import {
     Loader2,
 } from 'lucide-react';
 
-interface Station {
+interface Vertiport {
     _id: string;
     name: string;
     code: string;
@@ -25,40 +25,40 @@ interface Station {
     active: boolean;
 }
 
-export default function StationsPage() {
-    const [stations, setStations] = useState<Station[]>([]);
+export default function VertiportsPage() {
+    const [vertiports, setVertiports] = useState<Vertiport[]>([]);
     const [loading, setLoading] = useState(true);
     const [showModal, setShowModal] = useState(false);
-    const [editingStation, setEditingStation] = useState<Station | null>(null);
+    const [editingVertiport, setEditingVertiport] = useState<Vertiport | null>(null);
     const [formData, setFormData] = useState({
         name: '', code: '', city: '', country: 'India', active: true,
         location: { lat: 28.6139, lng: 77.2090 }
     });
     const [saving, setSaving] = useState(false);
 
-    const fetchStations = useCallback(async () => {
+    const fetchVertiports = useCallback(async () => {
         setLoading(true);
         try {
-            const res = await fetch('/api/stations');
+            const res = await fetch('/api/vertiports');
             const result = await res.json();
-            if (result.success) setStations(result.data || []);
+            if (result.success) setVertiports(result.data || []);
         } catch (error) {
-            console.error('Error fetching stations:', error);
+            console.error('Error fetching vertiports:', error);
         } finally {
             setLoading(false);
         }
     }, []);
 
     useEffect(() => {
-        fetchStations();
-    }, [fetchStations]);
+        fetchVertiports();
+    }, [fetchVertiports]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setSaving(true);
         try {
-            const url = editingStation ? `/api/stations/${editingStation._id}` : '/api/stations';
-            const method = editingStation ? 'PUT' : 'POST';
+            const url = editingVertiport ? `/api/vertiports/${editingVertiport._id}` : '/api/vertiports';
+            const method = editingVertiport ? 'PUT' : 'POST';
             const res = await fetch(url, {
                 method,
                 headers: { 'Content-Type': 'application/json' },
@@ -67,23 +67,23 @@ export default function StationsPage() {
             const result = await res.json();
             if (result.success) {
                 setShowModal(false);
-                fetchStations();
+                fetchVertiports();
             }
         } catch (error) {
-            console.error('Error saving station:', error);
+            console.error('Error saving vertiport:', error);
         } finally {
             setSaving(false);
         }
     };
 
     const handleDelete = async (id: string) => {
-        if (!confirm('Are you sure you want to delete this station?')) return;
+        if (!confirm('Are you sure you want to delete this vertiport?')) return;
         try {
-            const res = await fetch(`/api/stations/${id}`, { method: 'DELETE' });
+            const res = await fetch(`/api/vertiports/${id}`, { method: 'DELETE' });
             const result = await res.json();
-            if (result.success) fetchStations();
+            if (result.success) fetchVertiports();
         } catch (error) {
-            console.error('Error deleting station:', error);
+            console.error('Error deleting vertiport:', error);
         }
     };
 
@@ -91,14 +91,14 @@ export default function StationsPage() {
         <div className="space-y-6 pb-10">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900">Stations</h1>
-                    <p className="text-sm text-gray-500">Manage skyports and hubs.</p>
+                    <h1 className="text-2xl font-bold text-gray-900">Vertiports</h1>
+                    <p className="text-sm text-gray-500">Manage skyports and hubs to sync with mobile app.</p>
                 </div>
                 <button
-                    onClick={() => { setShowModal(true); setEditingStation(null); setFormData({ name: '', code: '', city: '', country: 'India', active: true, location: { lat: 28.6139, lng: 77.2090 } }); }}
+                    onClick={() => { setShowModal(true); setEditingVertiport(null); setFormData({ name: '', code: '', city: '', country: 'India', active: true, location: { lat: 28.6139, lng: 77.2090 } }); }}
                     className="inline-flex items-center px-4 py-2 bg-purple-600 text-white text-sm font-medium rounded-lg hover:bg-purple-700 transition-colors shadow-sm"
                 >
-                    <Plus size={18} className="mr-2" /> Add Station
+                    <Plus size={18} className="mr-2" /> Add Vertiport
                 </button>
             </div>
 
@@ -106,39 +106,39 @@ export default function StationsPage() {
                 <div className="flex items-center justify-center py-20">
                     <Loader2 className="animate-spin text-purple-600" size={32} />
                 </div>
-            ) : stations.length === 0 ? (
+            ) : vertiports.length === 0 ? (
                 <div className="bg-white border border-gray-200 rounded-xl p-10 text-center">
                     <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
                         <Building2 className="text-gray-400" size={32} />
                     </div>
-                    <h3 className="text-lg font-medium text-gray-900">No stations found</h3>
-                    <p className="text-gray-500 mt-1">Get started by creating a new station.</p>
+                    <h3 className="text-lg font-medium text-gray-900">No vertiports found</h3>
+                    <p className="text-gray-500 mt-1">Get started by creating a new vertiport.</p>
                 </div>
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {stations.map((station) => (
-                        <div key={station._id} className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm hover:shadow-md transition-all group">
+                    {vertiports.map((vertiport) => (
+                        <div key={vertiport._id} className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm hover:shadow-md transition-all group">
                             <div className="flex items-start justify-between mb-4">
                                 <div className="flex items-center gap-3">
                                     <div className="w-10 h-10 rounded-lg bg-purple-50 flex items-center justify-center text-purple-600 font-bold text-sm">
-                                        {station.code.substring(0, 2)}
+                                        {vertiport.code.substring(0, 2)}
                                     </div>
                                     <div>
-                                        <h3 className="font-semibold text-gray-900">{station.name}</h3>
-                                        <div className="text-xs text-gray-500 font-mono">{station.code}</div>
+                                        <h3 className="font-semibold text-gray-900">{vertiport.name}</h3>
+                                        <div className="text-xs text-gray-500 font-mono">{vertiport.code}</div>
                                     </div>
                                 </div>
                                 <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
                                     <button
                                         onClick={() => {
-                                            setEditingStation(station);
+                                            setEditingVertiport(vertiport);
                                             setFormData({
-                                                name: station.name,
-                                                code: station.code,
-                                                city: station.city,
-                                                country: station.country,
-                                                active: station.active,
-                                                location: station.location
+                                                name: vertiport.name,
+                                                code: vertiport.code,
+                                                city: vertiport.city,
+                                                country: vertiport.country,
+                                                active: vertiport.active,
+                                                location: vertiport.location
                                             });
                                             setShowModal(true);
                                         }}
@@ -147,7 +147,7 @@ export default function StationsPage() {
                                         <Edit2 size={16} />
                                     </button>
                                     <button
-                                        onClick={() => handleDelete(station._id)}
+                                        onClick={() => handleDelete(vertiport._id)}
                                         className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
                                     >
                                         <Trash2 size={16} />
@@ -157,18 +157,18 @@ export default function StationsPage() {
 
                             <div className="flex items-center gap-2 text-sm text-gray-600 mb-4">
                                 <MapPin size={16} className="text-gray-400" />
-                                <span>{station.city}, {station.country}</span>
+                                <span>{vertiport.city}, {vertiport.country}</span>
                             </div>
 
                             <div className="flex items-center justify-between pt-4 border-t border-gray-100">
                                 <div className="text-xs text-gray-500 font-mono">
-                                    {station.location.lat.toFixed(4)}, {station.location.lng.toFixed(4)}
+                                    {vertiport.location.lat.toFixed(4)}, {vertiport.location.lng.toFixed(4)}
                                 </div>
-                                <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${station.active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
+                                <span className={`inline-flex items-center px-2 py-1 rounded-full text-xs font-medium ${vertiport.active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'
                                     }`}>
-                                    <span className={`w-1.5 h-1.5 rounded-full mr-1.5 ${station.active ? 'bg-green-500' : 'bg-red-500'
+                                    <span className={`w-1.5 h-1.5 rounded-full mr-1.5 ${vertiport.active ? 'bg-green-500' : 'bg-red-500'
                                         }`} />
-                                    {station.active ? 'Active' : 'Inactive'}
+                                    {vertiport.active ? 'Active' : 'Inactive'}
                                 </span>
                             </div>
                         </div>
@@ -181,7 +181,7 @@ export default function StationsPage() {
                     <div className="bg-white rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] flex flex-col animate-in fade-in zoom-in-95 duration-200 my-8">
                         <div className="flex-none px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50/50 rounded-t-xl">
                             <h2 className="text-lg font-semibold text-gray-900">
-                                {editingStation ? 'Edit Station' : 'New Station'}
+                                {editingVertiport ? 'Edit Vertiport' : 'New Vertiport'}
                             </h2>
                             <button onClick={() => setShowModal(false)} className="text-gray-400 hover:text-gray-600 transition-colors">
                                 <X size={20} />
@@ -189,16 +189,16 @@ export default function StationsPage() {
                         </div>
 
                         <div className="flex-1 overflow-y-auto p-6">
-                            <form id="station-form" onSubmit={handleSubmit} className="space-y-6">
-                                {/* Station Info */}
+                            <form id="vertiport-form" onSubmit={handleSubmit} className="space-y-6">
+                                {/* Vertiport Info */}
                                 <div className="space-y-4">
                                     <h3 className="text-sm font-semibold text-gray-900 flex items-center gap-2">
                                         <Building2 size={16} className="text-purple-600" />
-                                        Station Information
+                                        Vertiport Information
                                     </h3>
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                         <div className="space-y-1.5">
-                                            <label className="text-sm font-medium text-gray-700">Station Name</label>
+                                            <label className="text-sm font-medium text-gray-700">Vertiport Name</label>
                                             <input
                                                 placeholder="e.g. Mumbai Main"
                                                 required
@@ -308,12 +308,12 @@ export default function StationsPage() {
                             </button>
                             <button
                                 type="submit"
-                                form="station-form"
+                                form="vertiport-form"
                                 disabled={saving}
                                 className="px-4 py-2 bg-purple-600 text-white rounded-lg text-sm font-medium hover:bg-purple-700 transition-colors disabled:opacity-50 flex items-center gap-2"
                             >
                                 {saving && <Loader2 className="animate-spin" size={16} />}
-                                {editingStation ? 'Save Changes' : 'Create Station'}
+                                {editingVertiport ? 'Save Changes' : 'Create Vertiport'}
                             </button>
                         </div>
                     </div>

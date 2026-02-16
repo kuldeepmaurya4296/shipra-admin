@@ -30,21 +30,21 @@ import {
 } from 'recharts';
 
 interface Stats {
-    totalUsers: number;
-    totalPilots: number;
-    totalBirds: number;
-    totalStations: number;
-    totalBookings: number;
+    users: number;
+    pilots: number;
+    birds: number;
+    vertiports: number;
+    bookings: number;
     revenue: number;
 }
 
 export default function AnalyticsPage() {
     const [stats, setStats] = useState<Stats>({
-        totalUsers: 0,
-        totalPilots: 0,
-        totalBirds: 0,
-        totalStations: 0,
-        totalBookings: 0,
+        users: 0,
+        pilots: 0,
+        birds: 0,
+        vertiports: 0,
+        bookings: 0,
         revenue: 0,
     });
     const [loading, setLoading] = useState(true);
@@ -56,8 +56,10 @@ export default function AnalyticsPage() {
     const fetchStats = async () => {
         try {
             const res = await fetch('/api/stats');
-            const data = await res.json();
-            setStats(data);
+            const result = await res.json();
+            if (result.success && result.data && result.data.stats) {
+                setStats(result.data.stats);
+            }
         } catch (error) {
             console.error('Error fetching stats:', error);
         } finally {
@@ -171,7 +173,7 @@ export default function AnalyticsPage() {
                             <ArrowUpRight size={12} className="mr-1" /> +18.2%
                         </span>
                     </div>
-                    <p className="text-2xl font-bold text-gray-900">{stats.totalBookings}</p>
+                    <p className="text-2xl font-bold text-gray-900">{stats.bookings}</p>
                     <p className="text-sm text-gray-500">Total Bookings</p>
                 </div>
 
@@ -184,7 +186,7 @@ export default function AnalyticsPage() {
                             <ArrowUpRight size={12} className="mr-1" /> +32.1%
                         </span>
                     </div>
-                    <p className="text-2xl font-bold text-gray-900">{stats.totalUsers}</p>
+                    <p className="text-2xl font-bold text-gray-900">{stats.users}</p>
                     <p className="text-sm text-gray-500">Total Users</p>
                 </div>
 
@@ -197,7 +199,7 @@ export default function AnalyticsPage() {
                             <ArrowDownRight size={12} className="mr-1" /> -2.3%
                         </span>
                     </div>
-                    <p className="text-2xl font-bold text-gray-900">{stats.totalBirds}</p>
+                    <p className="text-2xl font-bold text-gray-900">{stats.birds}</p>
                     <p className="text-sm text-gray-500">Fleet Size</p>
                 </div>
             </div>
@@ -352,11 +354,11 @@ export default function AnalyticsPage() {
                         </div>
                         <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
                             <p className="text-xs text-gray-500 mb-1">Active Pilots</p>
-                            <p className="text-2xl font-bold text-gray-900">{stats.totalPilots}</p>
+                            <p className="text-2xl font-bold text-gray-900">{stats.pilots}</p>
                         </div>
                         <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
-                            <p className="text-xs text-gray-500 mb-1">Active Stations</p>
-                            <p className="text-2xl font-bold text-gray-900">{stats.totalStations}</p>
+                            <p className="text-xs text-gray-500 mb-1">Active Vertiports</p>
+                            <p className="text-2xl font-bold text-gray-900">{stats.vertiports}</p>
                         </div>
                         <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
                             <p className="text-xs text-gray-500 mb-1">On-time Rate</p>

@@ -39,6 +39,9 @@ export default function BookingsPage() {
     const [pagination, setPagination] = useState<Pagination>({
         page: 1, limit: 10, total: 0, pages: 0
     });
+    const [users, setUsers] = useState<any[]>([]);
+    const [birds, setBirds] = useState<any[]>([]);
+    const [vertiports, setVertiports] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [showModal, setShowModal] = useState(false);
     const [editingBooking, setEditingBooking] = useState<Booking | null>(null);
@@ -68,9 +71,32 @@ export default function BookingsPage() {
         }
     }, [pagination.page, pagination.limit]);
 
+    const fetchOptions = useCallback(async () => {
+        try {
+            const [usersRes, birdsRes, vertiportsRes] = await Promise.all([
+                fetch('/api/users?limit=100'),
+                fetch('/api/birds'),
+                fetch('/api/vertiports')
+            ]);
+
+            const [usersData, birdsData, vertiportsData] = await Promise.all([
+                usersRes.json(),
+                birdsRes.json(),
+                vertiportsRes.json()
+            ]);
+
+            if (usersData.success && usersData.data) setUsers(usersData.data.users || []);
+            if (birdsData.success) setBirds(birdsData.data || []);
+            if (vertiportsData.success) setVertiports(vertiportsData.data || []);
+        } catch (error) {
+            console.error('Error fetching options:', error);
+        }
+    }, []);
+
     useEffect(() => {
         fetchBookings();
-    }, [fetchBookings]);
+        fetchOptions();
+    }, [fetchBookings, fetchOptions]);
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
@@ -272,23 +298,31 @@ export default function BookingsPage() {
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                         <div className="space-y-1.5">
                                             <label className="text-sm font-medium text-gray-700">Origin</label>
-                                            <input
-                                                placeholder="New Delhi"
+                                            <select
                                                 required
                                                 value={formData.from}
                                                 onChange={(e) => setFormData({ ...formData, from: e.target.value })}
-                                                className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition-all"
-                                            />
+                                                className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition-all appearance-none"
+                                            >
+                                                <option value="">Select Origin</option>
+                                                {vertiports.map((v) => (
+                                                    <option key={v._id} value={v.name}>{v.name} ({v.city})</option>
+                                                ))}
+                                            </select>
                                         </div>
                                         <div className="space-y-1.5">
                                             <label className="text-sm font-medium text-gray-700">Destination</label>
-                                            <input
-                                                placeholder="Mumbai"
+                                            <select
                                                 required
                                                 value={formData.to}
                                                 onChange={(e) => setFormData({ ...formData, to: e.target.value })}
-                                                className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition-all"
-                                            />
+                                                className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition-all appearance-none"
+                                            >
+                                                <option value="">Select Destination</option>
+                                                {vertiports.map((v) => (
+                                                    <option key={v._id} value={v.name}>{v.name} ({v.city})</option>
+                                                ))}
+                                            </select>
                                         </div>
                                         <div className="space-y-1.5">
                                             <label className="text-sm font-medium text-gray-700">Date</label>
@@ -301,13 +335,24 @@ export default function BookingsPage() {
                                             />
                                         </div>
                                         <div className="space-y-1.5">
-                                            <label className="text-sm font-medium text-gray-700">Bird ID (Optional)</label>
-                                            <input
-                                                placeholder="Bird ID"
+                                            <label className="text-sm font-medium text-gray-700">Bird (Optional)</label>
+                                            <select
                                                 value={formData.birdId}
-                                                onChange={(e) => setFormData({ ...formData, birdId: e.target.value })}
-                                                className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition-all font-mono"
-                                            />
+                                                onChange={(e) => {
+                                                    const selectedBird = birds.find(b => b._id === e.target.value);
+                                                    setFormData({
+                                                        ...formData,
+                                                        birdId: e.target.value,
+                                                        birdNumber: selectedBird ? selectedBird.registrationNumber : ''
+                                                    });
+                                                }}
+                                                className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition-all appearance-none font-mono"
+                                            >
+                                                <option value="">Select Bird</option>
+                                                {birds.map((bird) => (
+                                                    <option key={bird._id} value={bird._id}>{bird.name} - {bird.model}</option>
+                                                ))}
+                                            </select>
                                         </div>
                                     </div>
                                 </div>
@@ -322,14 +367,18 @@ export default function BookingsPage() {
                                     </h3>
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                         <div className="space-y-1.5">
-                                            <label className="text-sm font-medium text-gray-700">Passenger ID</label>
-                                            <input
-                                                placeholder="User ID"
+                                            <label className="text-sm font-medium text-gray-700">Passenger</label>
+                                            <select
                                                 required
                                                 value={formData.userId}
                                                 onChange={(e) => setFormData({ ...formData, userId: e.target.value })}
-                                                className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition-all font-mono"
-                                            />
+                                                className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition-all appearance-none"
+                                            >
+                                                <option value="">Select Passenger</option>
+                                                {users.map((user) => (
+                                                    <option key={user._id} value={user._id}>{user.name} ({user.email})</option>
+                                                ))}
+                                            </select>
                                         </div>
                                         <div className="space-y-1.5">
                                             <label className="text-sm font-medium text-gray-700">Amount (₹)</label>
@@ -337,7 +386,7 @@ export default function BookingsPage() {
                                                 type="number"
                                                 required
                                                 value={formData.amount}
-                                                onChange={(e) => setFormData({ ...formData, amount: parseInt(e.target.value) })}
+                                                onChange={(e) => setFormData({ ...formData, amount: e.target.value ? parseInt(e.target.value) : 0 })}
                                                 className="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-sm text-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 transition-all"
                                             />
                                         </div>

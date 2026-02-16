@@ -28,7 +28,7 @@ const mainNavItems = [
     { label: 'Users', href: '/dashboard/users', icon: Users },
     { label: 'Pilots', href: '/dashboard/pilots', icon: Shield },
     { label: 'Birds (eVTOL)', href: '/dashboard/birds', icon: Plane },
-    { label: 'Stations', href: '/dashboard/stations', icon: MapPin },
+    { label: 'Vertiports', href: '/dashboard/vertiports', icon: MapPin },
     { label: 'Bookings', href: '/dashboard/bookings', icon: Calendar },
 ];
 

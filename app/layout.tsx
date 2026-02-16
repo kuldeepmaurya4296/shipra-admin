@@ -30,7 +30,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} ${outfit.variable} antialiased`}>
-      <body className="bg-gray-50 text-gray-900 selection:bg-purple-100 selection:text-purple-900">
+      <body className="bg-gray-50 text-gray-900 selection:bg-purple-100 selection:text-purple-900" suppressHydrationWarning={true}>
         {children}
       </body>
     </html>

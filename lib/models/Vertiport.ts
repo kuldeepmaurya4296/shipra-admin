@@ -1,6 +1,6 @@
 import mongoose, { Schema, Document } from 'mongoose';
 
-export interface IStation extends Document {
+export interface IVertiport extends Document {
     _id: mongoose.Types.ObjectId;
     name: string;
     code: string;
@@ -14,7 +14,7 @@ export interface IStation extends Document {
     createdAt?: Date;
 }
 
-const StationSchema = new Schema<IStation>({
+const VertiportSchema = new Schema<IVertiport>({
     name: { type: String, required: true },
     code: { type: String, required: true, unique: true },
     city: { type: String, required: true },
@@ -27,4 +27,5 @@ const StationSchema = new Schema<IStation>({
     createdAt: { type: Date, default: Date.now },
 });
 
-export default mongoose.models.Station || mongoose.model<IStation>('Station', StationSchema);
+// Using 'Verbiport' model name to match Mobile App schema and collection
+export default mongoose.models.Verbiport || mongoose.model<IVertiport>('Verbiport', VertiportSchema);

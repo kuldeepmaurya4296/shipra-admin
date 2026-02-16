@@ -1,15 +1,14 @@
 import { BookingService } from '@/lib/services/booking.service';
 import { UserService } from '@/lib/services/user.service';
 import { BirdService } from '@/lib/services/bird.service';
-import { StationService } from '@/lib/services/station.service';
-import { PilotService } from '@/lib/services/pilot.service';
+import { VertiportService } from '@/lib/services/vertiport.service';
 import { ApiResponse } from '@/lib/api-response';
 import connectDB from '@/lib/mongodb';
 import Booking from '@/lib/models/Booking';
 import User from '@/lib/models/User';
 import Bird from '@/lib/models/Bird';
-import Station from '@/lib/models/Station';
 import Pilot from '@/lib/models/Pilot';
+import Vertiport from '@/lib/models/Vertiport';
 
 export async function GET() {
     try {
@@ -19,7 +18,7 @@ export async function GET() {
             usersCount,
             pilotsCount,
             birdsCount,
-            stationsCount,
+            vertiportsCount,
             totalBookings,
             pendingBookings,
             activeFlights,
@@ -28,7 +27,7 @@ export async function GET() {
             User.countDocuments(),
             Pilot.countDocuments(),
             Bird.countDocuments(),
-            Station.countDocuments(),
+            Vertiport.countDocuments(),
             Booking.countDocuments(),
             Booking.countDocuments({ status: 'pending' }),
             Booking.countDocuments({ status: 'confirmed' }), // Logic for active
@@ -58,7 +57,7 @@ export async function GET() {
                 users: usersCount,
                 pilots: pilotsCount,
                 birds: birdsCount,
-                stations: stationsCount,
+                vertiports: vertiportsCount,
                 bookings: totalBookings,
                 revenue,
                 activeFlights,
